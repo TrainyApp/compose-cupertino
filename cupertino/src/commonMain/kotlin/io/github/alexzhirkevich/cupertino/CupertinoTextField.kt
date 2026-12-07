@@ -26,6 +26,7 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.*
@@ -100,6 +101,73 @@ fun CupertinoTextField(
             onKeyboardAction = onKeyboardActions,
             interactionSource = interactionSource,
             lineLimits = lineLimits,
+            onTextLayout = { layoutResult = it() },
+            decorator =
+                CupertinoTextFieldDefaults.decorator(
+                    modifier = modifier,
+                    valueIsEmpty = state.text.isEmpty(),
+                    enabled = enabled,
+                    interactionSource = interactionSource,
+                    contentAlignment = contentAlignment,
+                    isError = isError,
+                    placeholder = placeholder,
+                    leadingIcon = leadingIcon,
+                    textLayoutResult = layoutResult,
+                    trailingIcon = trailingIcon,
+                    colors = colors,
+                )
+
+        )
+    }
+}
+
+@Composable
+fun CupertinoSecureTextField(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    inputTransformation: InputTransformation? = null,
+    readOnly: Boolean = false,
+    textStyle: TextStyle = LocalTextStyle.current,
+    placeholder: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardActions: KeyboardActionHandler? = null,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    contentAlignment: Alignment.Vertical = Alignment.CenterVertically,
+    colors: CupertinoTextFieldColors = CupertinoTextFieldDefaults.colors()
+) {
+    // If color is not provided via the text style, use content color as a default
+    val textColor = textStyle.color.takeOrElse {
+        colors.textColor(enabled, isError, interactionSource).value
+    }
+    val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
+
+    CompositionLocalProvider(
+        LocalTextSelectionColors provides colors.selectionColors
+    ) {
+
+        var layoutResult by remember {
+            mutableStateOf<TextLayoutResult?>(null)
+        }
+
+        BasicSecureTextField(
+            state = state,
+            modifier = Modifier
+                .defaultMinSize(
+                    minWidth = CupertinoTextFieldDefaults.MinWidth,
+                    minHeight = CupertinoTextFieldDefaults.MinHeight
+                ),
+            enabled = enabled,
+            readOnly = readOnly,
+            inputTransformation = inputTransformation,
+            textStyle = mergedTextStyle,
+            cursorBrush = SolidColor(colors.cursorColor(isError).value),
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = onKeyboardActions,
+            interactionSource = interactionSource,
             onTextLayout = { layoutResult = it() },
             decorator =
                 CupertinoTextFieldDefaults.decorator(
