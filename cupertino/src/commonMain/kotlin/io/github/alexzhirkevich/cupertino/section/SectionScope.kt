@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -297,6 +298,7 @@ fun SectionScope.SectionTextField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     readOnly: Boolean = false,
+    inputTransformation: InputTransformation? = null,
     textStyle: TextStyle? = null,
     placeholder: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable ((InteractionSource) -> Unit)? = {
@@ -335,6 +337,7 @@ fun SectionScope.SectionTextField(
                     colors = colors ?: CupertinoTextFieldDefaults.colors(),
                     enabled = enabled,
                     readOnly = readOnly,
+                    inputTransformation = inputTransformation,
                     outputTransformation = outputTransformation,
                     keyboardOptions = keyboardOptions,
                     onKeyboardActions = onKeyboardActions,

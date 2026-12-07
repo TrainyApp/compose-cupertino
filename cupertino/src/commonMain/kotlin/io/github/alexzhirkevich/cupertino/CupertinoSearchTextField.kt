@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -169,6 +170,7 @@ fun CupertinoSearchTextField(
     shape: Shape = CupertinoSearchTextFieldDefaults.shape,
     enabled: Boolean = true,
     readOnly: Boolean = false,
+    inputTransformation: InputTransformation? = null,
     textStyle: TextStyle = LocalTextStyle.current,
     keyboardOptions: KeyboardOptions = remember {
         KeyboardOptions(imeAction = ImeAction.Search)
@@ -279,6 +281,7 @@ fun CupertinoSearchTextField(
                 .focusable(),
             enabled = enabled,
             readOnly = readOnly,
+            inputTransformation = inputTransformation,
             colors = colors,
             textStyle = textStyle,
             shape = shape,
