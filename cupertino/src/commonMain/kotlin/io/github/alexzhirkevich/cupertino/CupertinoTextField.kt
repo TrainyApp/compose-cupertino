@@ -25,27 +25,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.*
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,8 +41,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.LocalContentColor
@@ -67,8 +51,7 @@ import io.github.alexzhirkevich.cupertino.theme.systemRed
 
 @Composable
 fun CupertinoTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     readOnly: Boolean = false,
@@ -77,12 +60,10 @@ fun CupertinoTextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    outputTransformation: OutputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
+    onKeyboardActions: KeyboardActionHandler? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     contentAlignment: Alignment.Vertical = Alignment.CenterVertically,
     colors: CupertinoTextFieldColors = CupertinoTextFieldDefaults.colors()
@@ -102,32 +83,26 @@ fun CupertinoTextField(
         }
 
         BasicTextField(
-            value = value,
+            state = state,
             modifier = Modifier
                 .defaultMinSize(
                     minWidth = CupertinoTextFieldDefaults.MinWidth,
                     minHeight = CupertinoTextFieldDefaults.MinHeight
                 ),
-            onValueChange = onValueChange,
             enabled = enabled,
             readOnly = readOnly,
             textStyle = mergedTextStyle,
             cursorBrush = SolidColor(colors.cursorColor(isError).value),
-            visualTransformation = visualTransformation,
+            outputTransformation = outputTransformation,
             keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
+            onKeyboardAction = onKeyboardActions,
             interactionSource = interactionSource,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            onTextLayout = {
-                layoutResult = it
-            },
-            decorationBox = {
-                CupertinoTextFieldDefaults.DecorationBox(
+            lineLimits = lineLimits,
+            onTextLayout = { layoutResult = it() },
+            decorator =
+                CupertinoTextFieldDefaults.decorator(
                     modifier = modifier,
-                    valueIsEmpty = value.isEmpty(),
-                    innerTextField = it,
+                    valueIsEmpty = state.text.isEmpty(),
                     enabled = enabled,
                     interactionSource = interactionSource,
                     contentAlignment = contentAlignment,
@@ -138,92 +113,14 @@ fun CupertinoTextField(
                     trailingIcon = trailingIcon,
                     colors = colors,
                 )
-            }
-        )
-    }
-}
 
-@Composable
-fun CupertinoTextField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    readOnly: Boolean = false,
-    textStyle: TextStyle = LocalTextStyle.current,
-    placeholder: @Composable (() -> Unit)? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    isError: Boolean = false,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    contentAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    colors: CupertinoTextFieldColors = CupertinoTextFieldDefaults.colors()
-) {
-    // If color is not provided via the text style, use content color as a default
-    val textColor = textStyle.color.takeOrElse {
-        colors.textColor(enabled, isError, interactionSource).value
-    }
-    val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
-
-    CompositionLocalProvider(
-        LocalTextSelectionColors provides colors.selectionColors
-    ) {
-        var layoutResult by remember {
-            mutableStateOf<TextLayoutResult?>(null)
-        }
-
-        BasicTextField(
-            value = value,
-            modifier = Modifier
-                .defaultMinSize(
-                    minWidth = CupertinoTextFieldDefaults.MinWidth,
-                    minHeight = CupertinoTextFieldDefaults.MinHeight
-                ),
-            onValueChange = onValueChange,
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = mergedTextStyle,
-            cursorBrush = SolidColor(colors.cursorColor(isError).value),
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            interactionSource = interactionSource,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            onTextLayout = {
-                layoutResult = it
-            },
-            decorationBox = {
-                CupertinoTextFieldDefaults.DecorationBox(
-                    modifier = modifier,
-                    valueIsEmpty = value.text.isEmpty(),
-                    innerTextField = it,
-                    enabled = enabled,
-                    interactionSource = interactionSource,
-                    contentAlignment = contentAlignment,
-                    isError = isError,
-                    placeholder = placeholder,
-                    leadingIcon = leadingIcon,
-                    textLayoutResult = layoutResult,
-                    trailingIcon = trailingIcon,
-                    colors = colors,
-                )
-            }
         )
     }
 }
 
 @Composable
 fun CupertinoBorderedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     readOnly: Boolean = false,
@@ -232,12 +129,10 @@ fun CupertinoBorderedTextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    outputTransformation: OutputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
+    onKeyboardActions: KeyboardActionHandler? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     shape: Shape = CupertinoBorderedTextFieldDefaults.shape,
     strokeWidth: Dp = CupertinoBorderedTextFieldDefaults.StrokeWidth,
@@ -256,9 +151,8 @@ fun CupertinoBorderedTextField(
         paddingValues = paddingValues
     ) {
         CupertinoTextField(
+            state,
             modifier = Modifier,
-            value = value,
-            onValueChange = onValueChange,
             enabled = enabled,
             readOnly = readOnly,
             textStyle = textStyle,
@@ -266,70 +160,10 @@ fun CupertinoBorderedTextField(
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             isError = isError,
-            visualTransformation = visualTransformation,
+            outputTransformation = outputTransformation,
             keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            interactionSource = interactionSource,
-            contentAlignment = contentAlignment,
-            colors = colors
-        )
-    }
-}
-
-@Composable
-fun CupertinoBorderedTextField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    readOnly: Boolean = false,
-    textStyle: TextStyle = LocalTextStyle.current,
-    placeholder: @Composable (() -> Unit)? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    isError: Boolean = false,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    shape: Shape = CupertinoBorderedTextFieldDefaults.shape,
-    strokeWidth: Dp = CupertinoBorderedTextFieldDefaults.StrokeWidth,
-    paddingValues: PaddingValues = CupertinoBorderedTextFieldDefaults.PaddingValues,
-    contentAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    colors: CupertinoTextFieldColors = CupertinoBorderedTextFieldDefaults.colors()
-) {
-    Border(
-        modifier = modifier,
-        strokeWidth = strokeWidth,
-        enabled = enabled,
-        isError = isError,
-        interactionSource = interactionSource,
-        colors = colors,
-        shape = shape,
-        paddingValues = paddingValues
-    ) {
-        CupertinoTextField(
-            value = value,
-            onValueChange = onValueChange,
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle,
-            placeholder = placeholder,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            isError = isError,
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
+            onKeyboardActions = onKeyboardActions,
+            lineLimits = lineLimits,
             interactionSource = interactionSource,
             contentAlignment = contentAlignment,
             colors = colors
@@ -607,7 +441,7 @@ class CupertinoTextFieldColors internal constructor(
 object CupertinoBorderedTextFieldDefaults {
 
 
-    val StrokeWidth : Dp = 1.dp
+    val StrokeWidth: Dp = 1.dp
 
     /** Default shape for an [CupertinoTextField]. */
     val shape: Shape
@@ -715,7 +549,7 @@ object CupertinoBorderedTextFieldDefaults {
 }
 
 @Immutable
-object CupertinoTextFieldDefaults  {
+object CupertinoTextFieldDefaults {
 
     /**
      * The default min width applied to an [CupertinoTextField].
@@ -836,9 +670,8 @@ object CupertinoTextFieldDefaults  {
         )
 
     @Composable
-    fun DecorationBox(
+    fun decorator(
         valueIsEmpty: Boolean,
-        innerTextField: @Composable () -> Unit,
         enabled: Boolean,
         contentAlignment: Alignment.Vertical,
         interactionSource: InteractionSource,
@@ -849,7 +682,7 @@ object CupertinoTextFieldDefaults  {
         leadingIcon: @Composable (() -> Unit)? = null,
         trailingIcon: @Composable (() -> Unit)? = null,
         colors: CupertinoTextFieldColors = colors()
-    ) {
+    ) = TextFieldDecorator { innerTextField ->
         val alignment = if (textLayoutResult != null && textLayoutResult.lineCount > 1)
             contentAlignment else Alignment.CenterVertically
 
@@ -860,7 +693,6 @@ object CupertinoTextFieldDefaults  {
         ) {
 
             Box(Modifier.padding(IconsPadding)) {
-
                 CompositionLocalProvider(
                     LocalContentColor provides colors.leadingIconColor(
                         enabled = enabled,
@@ -906,13 +738,13 @@ object CupertinoTextFieldDefaults  {
 private fun Border(
     modifier: Modifier,
     strokeWidth: Dp,
-    enabled : Boolean,
+    enabled: Boolean,
     isError: Boolean,
     interactionSource: MutableInteractionSource,
     colors: CupertinoTextFieldColors,
     shape: Shape,
     paddingValues: PaddingValues,
-    textField : @Composable () -> Unit
+    textField: @Composable () -> Unit
 ) {
     Box(
         modifier
@@ -920,7 +752,7 @@ private fun Border(
             .border(strokeWidth, colors.indicatorColor(enabled, isError, interactionSource).value, shape)
             .background(colors.containerColor(enabled, isError, interactionSource).value)
             .padding(paddingValues)
-    ){
+    ) {
         textField()
     }
 }

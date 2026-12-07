@@ -28,48 +28,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
-import io.github.alexzhirkevich.cupertino.CupertinoDatePickerState
-import io.github.alexzhirkevich.cupertino.MenuDivider
-import io.github.alexzhirkevich.cupertino.MenuPickerAction
-import io.github.alexzhirkevich.cupertino.CupertinoNavigateBackButton
-import io.github.alexzhirkevich.cupertino.CupertinoScaffold
-import io.github.alexzhirkevich.cupertino.CupertinoSegmentedControl
-import io.github.alexzhirkevich.cupertino.CupertinoSegmentedControlTab
-import io.github.alexzhirkevich.cupertino.CupertinoText
-import io.github.alexzhirkevich.cupertino.CupertinoTimePickerState
-import io.github.alexzhirkevich.cupertino.CupertinoTopAppBar
-import io.github.alexzhirkevich.cupertino.ExperimentalCupertinoApi
+import io.github.alexzhirkevich.cupertino.*
 import io.github.alexzhirkevich.cupertino.icons.CupertinoIcons
 import io.github.alexzhirkevich.cupertino.icons.outlined.Heart
-import io.github.alexzhirkevich.cupertino.isTopBarTransparent
-import io.github.alexzhirkevich.cupertino.rememberCupertinoDatePickerState
-import io.github.alexzhirkevich.cupertino.rememberCupertinoTimePickerState
-import io.github.alexzhirkevich.cupertino.section.CupertinoLinkIcon
-import io.github.alexzhirkevich.cupertino.section.CupertinoSection
-import io.github.alexzhirkevich.cupertino.section.SectionItem
-import io.github.alexzhirkevich.cupertino.section.LazySectionScope
-import io.github.alexzhirkevich.cupertino.section.SectionStyle
-import io.github.alexzhirkevich.cupertino.section.datePicker
-import io.github.alexzhirkevich.cupertino.section.link
-import io.github.alexzhirkevich.cupertino.section.dropdownMenu
-import io.github.alexzhirkevich.cupertino.section.rememberSectionState
-import io.github.alexzhirkevich.cupertino.section.section
-import io.github.alexzhirkevich.cupertino.section.sectionTitle
-import io.github.alexzhirkevich.cupertino.section.switch
-import io.github.alexzhirkevich.cupertino.section.textField
-import io.github.alexzhirkevich.cupertino.section.timePicker
+import io.github.alexzhirkevich.cupertino.section.*
 import io.github.alexzhirkevich.cupertino.theme.CupertinoTheme
 
 
@@ -125,8 +95,8 @@ fun SectionsScreen(
 
     val focusManager = LocalFocusManager.current
 
-    LaunchedEffect(currentState.isScrollInProgress){
-        if (currentState.isScrollInProgress){
+    LaunchedEffect(currentState.isScrollInProgress) {
+        if (currentState.isScrollInProgress) {
             focusManager.clearFocus()
         }
     }
@@ -180,7 +150,7 @@ fun SectionsScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(CupertinoTheme.colorScheme.systemGroupedBackground),
-            contentPadding = pv
+                contentPadding = pv
             ) {
 
                 SectionStyle.values().forEach { style ->
@@ -201,7 +171,7 @@ fun SectionsScreen(
                             onDatePickerExpanded = { datePickerExpanded = if (it) style else null },
                             timePickerState = timePickerState,
                             timePickerExpanded = timePickerExpanded == style,
-                            onTimePickerExpanded =  {
+                            onTimePickerExpanded = {
                                 timePickerExpanded = if (it) style else null
                             },
                             pickedIndex = pickedIndex,
@@ -252,7 +222,7 @@ fun SectionsScreen(
 }
 
 @Composable
-private fun Title(style: SectionStyle){
+private fun Title(style: SectionStyle) {
     CupertinoText(
         text = "${style.name} section".sectionTitle(),
     )
@@ -269,16 +239,16 @@ private fun Caption() {
 private fun LazySectionScope.sectionContent(
     toggle: MutableState<Boolean>,
     datePickerState: CupertinoDatePickerState,
-    datePickerExpanded : Boolean,
-    onDatePickerExpanded : (Boolean) -> Unit,
+    datePickerExpanded: Boolean,
+    onDatePickerExpanded: (Boolean) -> Unit,
     timePickerState: CupertinoTimePickerState,
-    timePickerExpanded : Boolean,
-    onTimePickerExpanded : (Boolean) -> Unit,
-    pickerExpanded : Boolean,
-    pickedIndex : MutableState<Int>,
+    timePickerExpanded: Boolean,
+    onTimePickerExpanded: (Boolean) -> Unit,
+    pickerExpanded: Boolean,
+    pickedIndex: MutableState<Int>,
     onpickerExpanded: (Boolean) -> Unit,
-    textFieldValue : MutableState<String>
-){
+    textFieldValue: MutableState<String>
+) {
     item {
         CupertinoText(
             text = "Simple text",
@@ -287,9 +257,8 @@ private fun LazySectionScope.sectionContent(
     }
 
     textField(
-        value = textFieldValue.value,
-        singleLine = true,
-        onValueChange = {textFieldValue.value = it},
+        TextFieldState(),
+        lineLimits = TextFieldLineLimits.SingleLine,
         placeholder = {
             Text("Text field")
         }
@@ -302,7 +271,7 @@ private fun LazySectionScope.sectionContent(
     }
     datePicker(
         state = datePickerState,
-        expanded  = datePickerExpanded,
+        expanded = datePickerExpanded,
         onExpandedChange = onDatePickerExpanded,
         title = {
             CupertinoText("Date Picker")
@@ -310,7 +279,7 @@ private fun LazySectionScope.sectionContent(
     )
     timePicker(
         state = timePickerState,
-        expanded  = timePickerExpanded,
+        expanded = timePickerExpanded,
         onExpandedChange = onTimePickerExpanded,
         title = {
             CupertinoText("Time Picker")
@@ -319,19 +288,19 @@ private fun LazySectionScope.sectionContent(
 
     dropdownMenu(
         expanded = pickerExpanded,
-        onDismissRequest =  {
+        onDismissRequest = {
             onpickerExpanded(false)
         },
         onClick = {
             onpickerExpanded(true)
         },
-        title =  {
+        title = {
             CupertinoText("Popup picker")
         },
         selectedLabel = {
             CupertinoText(if (pickedIndex.value == 0) "None" else "Item ${pickedIndex.value}")
         }
-    ){
+    ) {
         MenuPickerAction(
             isSelected = pickedIndex.value == 0,
             onClick = {
@@ -343,14 +312,14 @@ private fun LazySectionScope.sectionContent(
         }
         MenuDivider()
 
-        repeat(7){
+        repeat(7) {
             MenuPickerAction(
                 isSelected = pickedIndex.value == it + 1,
                 onClick = {
                     pickedIndex.value = it + 1
                     onpickerExpanded(false)
                 }
-            ){
+            ) {
                 Text("Item $it")
             }
         }

@@ -27,71 +27,33 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.LocalContentColor
-import io.github.alexzhirkevich.cupertino.CupertinoButtonTokens
-import io.github.alexzhirkevich.cupertino.CupertinoDatePicker
-import io.github.alexzhirkevich.cupertino.CupertinoDatePickerDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoDatePickerState
-import io.github.alexzhirkevich.cupertino.CupertinoDropdownMenu
-import io.github.alexzhirkevich.cupertino.CupertinoDropdownMenuDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoHorizontalDivider
-import io.github.alexzhirkevich.cupertino.CupertinoIcon
-import io.github.alexzhirkevich.cupertino.CupertinoMenuScope
-import io.github.alexzhirkevich.cupertino.CupertinoSwitch
-import io.github.alexzhirkevich.cupertino.CupertinoSwitchColors
-import io.github.alexzhirkevich.cupertino.CupertinoSwitchDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoText
-import io.github.alexzhirkevich.cupertino.CupertinoTextField
-import io.github.alexzhirkevich.cupertino.CupertinoTextFieldColors
-import io.github.alexzhirkevich.cupertino.CupertinoTextFieldDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoTimePicker
-import io.github.alexzhirkevich.cupertino.CupertinoTimePickerState
-import io.github.alexzhirkevich.cupertino.DatePickerStyle
-import io.github.alexzhirkevich.cupertino.ExperimentalCupertinoApi
-import io.github.alexzhirkevich.cupertino.ProvideTextStyle
-import io.github.alexzhirkevich.cupertino.copy
-import io.github.alexzhirkevich.cupertino.cupertinoTween
+import io.github.alexzhirkevich.cupertino.*
 import io.github.alexzhirkevich.cupertino.icons.CupertinoIcons
 import io.github.alexzhirkevich.cupertino.icons.outlined.ChevronDown
 import io.github.alexzhirkevich.cupertino.icons.outlined.ChevronUp
 import io.github.alexzhirkevich.cupertino.theme.CupertinoTheme
-import io.github.alexzhirkevich.cupertino.toStringWithLeadingZero
 import io.github.alexzhirkevich.defaultLocale
 
 
 @Stable
-sealed interface LazySectionScope  {
+sealed interface LazySectionScope {
 
     /**
      * Plain section item without additional controls
@@ -106,8 +68,8 @@ sealed interface LazySectionScope  {
     fun item(
         key: Any? = null,
         contentType: Any? = null,
-        dividerPadding : Dp = CupertinoSectionDefaults.DividerPadding,
-        content: @Composable (padding : PaddingValues) -> Unit
+        dividerPadding: Dp = CupertinoSectionDefaults.DividerPadding,
+        content: @Composable (padding: PaddingValues) -> Unit
     )
 }
 
@@ -138,8 +100,8 @@ fun LazySectionScope.link(
     else CupertinoSectionDefaults.DividerPadding,
     onClickLabel: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    caption : @Composable () -> Unit = {},
-    trailingIcon : @Composable () -> Unit = {
+    caption: @Composable () -> Unit = {},
+    trailingIcon: @Composable () -> Unit = {
         CupertinoSectionDefaults.LabelChevron()
     },
     title: @Composable () -> Unit,
@@ -178,7 +140,7 @@ fun LazySectionScope.link(
 @ExperimentalCupertinoApi
 fun LazySectionScope.dropdownMenu(
     expanded: Boolean,
-    onDismissRequest : () -> Unit,
+    onDismissRequest: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     key: Any? = null,
@@ -190,9 +152,9 @@ fun LazySectionScope.dropdownMenu(
     else CupertinoSectionDefaults.DividerPadding,
     onClickLabel: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    selectedLabel : @Composable () -> Unit = {},
+    selectedLabel: @Composable () -> Unit = {},
     title: @Composable () -> Unit,
-    content : @Composable CupertinoMenuScope.() -> Unit
+    content: @Composable CupertinoMenuScope.() -> Unit
 ) = labelWithCustomChevron(
     chevron = {
         LabelCaption(selectedLabel)
@@ -204,7 +166,7 @@ fun LazySectionScope.dropdownMenu(
                 paddingValues = p.copy(
                     top = p.calculateTopPadding() +
                             CupertinoSectionTokens.VerticalPadding,
-                    bottom =  p.calculateBottomPadding() +
+                    bottom = p.calculateBottomPadding() +
                             CupertinoSectionTokens.VerticalPadding,
                     start = 0.dp,
                     end = 0.dp
@@ -263,7 +225,7 @@ fun LazySectionScope.switch(
     modifier: Modifier = Modifier,
     key: Any? = null,
     enabled: Boolean = true,
-    colors : CupertinoSwitchColors ?= null,
+    colors: CupertinoSwitchColors? = null,
     icon: (@Composable () -> Unit)? = null,
     dividerPadding: Dp = if (icon != null)
         CupertinoSectionDefaults.DividerPaddingWithIcon
@@ -303,24 +265,23 @@ fun LazySectionScope.switch(
 )
 
 
-
 @ExperimentalCupertinoApi
 fun LazySectionScope.datePicker(
     state: CupertinoDatePickerState,
-    expanded : Boolean,
-    onExpandedChange : (Boolean) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    style : DatePickerStyle? = null,
+    style: DatePickerStyle? = null,
     enabled: Boolean = true,
     icon: (@Composable () -> Unit)? = null,
     dividerPadding: Dp = if (icon != null)
         CupertinoSectionDefaults.DividerPaddingWithIcon
     else CupertinoSectionDefaults.DividerPadding,
-    buttonColor : Color = Color.Unspecified,
-    button : @Composable (
-        buttonModifier : Modifier,
+    buttonColor: Color = Color.Unspecified,
+    button: @Composable (
+        buttonModifier: Modifier,
         titleModifier: Modifier,
-        text : String
+        text: String
     ) -> Unit = { buttonModifier, titleModifier, text ->
         CupertinoSectionDefaults.PickerButton(
             modifier = buttonModifier,
@@ -379,7 +340,7 @@ fun LazySectionScope.timePicker(
     dividerPadding: Dp = if (icon != null)
         CupertinoSectionDefaults.DividerPaddingWithIcon
     else CupertinoSectionDefaults.DividerPadding,
-    buttonColor : Color = Color.Unspecified,
+    buttonColor: Color = Color.Unspecified,
     button: @Composable (buttonModifier: Modifier, titleModifier: Modifier, text: String) -> Unit = { buttonModifier, titleModifier, text ->
         CupertinoSectionDefaults.PickerButton(
             modifier = buttonModifier,
@@ -423,8 +384,7 @@ fun LazySectionScope.timePicker(
 
 
 fun LazySectionScope.textField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     readOnly: Boolean = false,
@@ -433,21 +393,17 @@ fun LazySectionScope.textField(
     trailingIcon: @Composable ((InteractionSource) -> Unit)? = {
         val focused by it.collectIsFocusedAsState()
 
-        val updatedValueChange by rememberUpdatedState(onValueChange)
-
         CupertinoSectionDefaults.TextFieldClearButton(
-            visible = focused && value.isNotEmpty(),
+            visible = focused && state.text.isNotEmpty(),
             onClick = {
-                updatedValueChange.invoke("")
+                state.edit { revertAllChanges() }
             }
         )
     },
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    outputTransformation: OutputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
+    onKeyboardAction: KeyboardActionHandler? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
     interactionSource: MutableInteractionSource? = null,
     dividerPadding: Dp = CupertinoSectionDefaults.DividerPadding,
     colors: CupertinoTextFieldColors? = null,
@@ -468,18 +424,15 @@ fun LazySectionScope.textField(
                 }
 
                 CupertinoTextField(
-                    value = value,
-                    onValueChange = onValueChange,
+                    state,
                     modifier = modifier.fillMaxWidth(),
                     colors = colors ?: CupertinoTextFieldDefaults.colors(),
                     enabled = enabled,
                     readOnly = readOnly,
-                    visualTransformation = visualTransformation,
+                    outputTransformation = outputTransformation,
                     keyboardOptions = keyboardOptions,
-                    keyboardActions = keyboardActions,
-                    singleLine = singleLine,
-                    maxLines = maxLines,
-                    minLines = minLines,
+                    onKeyboardActions = onKeyboardAction,
+                    lineLimits = lineLimits,
                     placeholder = placeholder,
                     interactionSource = actualInteractionSource,
                     trailingIcon = trailingIcon?.let {
@@ -501,11 +454,11 @@ fun LazySectionScope.textField(
  * @param content item content
  * */
 inline fun LazySectionScope.items(
-    count : Int,
+    count: Int,
     key: (Int) -> Any? = { null },
     contentType: (Int) -> Any? = { null },
-    dividerPadding : Dp = CupertinoSectionDefaults.DividerPadding,
-    crossinline content: @Composable (idx : Int, padding : PaddingValues) -> Unit
+    dividerPadding: Dp = CupertinoSectionDefaults.DividerPadding,
+    crossinline content: @Composable (idx: Int, padding: PaddingValues) -> Unit
 ) = repeat(count) {
     item(
         key = key(it),
@@ -526,11 +479,11 @@ inline fun LazySectionScope.items(
  * @param content item content
  * */
 inline fun <T> LazySectionScope.items(
-    items : Collection<T>,
+    items: Collection<T>,
     key: (T) -> Any? = { null },
     contentType: (T) -> Any? = { null },
-    dividerPadding : Dp = CupertinoSectionDefaults.DividerPadding,
-    crossinline content: @Composable (item : T, padding : PaddingValues) -> Unit
+    dividerPadding: Dp = CupertinoSectionDefaults.DividerPadding,
+    crossinline content: @Composable (item: T, padding: PaddingValues) -> Unit
 ) = items.forEach {
     item(
         key = key(it),
@@ -641,15 +594,16 @@ private fun LazySectionScope.row(
         }
     }
 }
+
 private fun LazySectionScope.expandableRow(
     key: Any?,
     contentType: Any?,
     dividerPadding: Dp,
-    modifier : @Composable () -> Modifier = { Modifier },
+    modifier: @Composable () -> Modifier = { Modifier },
     title: @Composable () -> Unit,
-    belowContentExpanded : Boolean,
-    belowContent : @Composable () -> Unit,
-    endContent : @Composable () -> Unit
+    belowContentExpanded: Boolean,
+    belowContent: @Composable () -> Unit,
+    endContent: @Composable () -> Unit
 ) = item(
     key = key,
     contentType = contentType,
@@ -710,18 +664,18 @@ private fun LazySectionScope.expandableRow(
 @ExperimentalCupertinoApi
 private fun LazySectionScope.picker(
     contentType: Any?,
-    expanded : Boolean,
-    text : @Composable () -> String,
-    onExpandedChange : (Boolean) -> Unit,
+    expanded: Boolean,
+    text: @Composable () -> String,
+    onExpandedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
     icon: (@Composable () -> Unit)? = null,
     dividerPadding: Dp = if (icon != null)
         CupertinoSectionDefaults.DividerPaddingWithIcon
     else CupertinoSectionDefaults.DividerPadding,
-    button : @Composable (
-        buttonModifier : Modifier,
+    button: @Composable (
+        buttonModifier: Modifier,
         titleModifier: Modifier,
-        text : String
+        text: String
     ) -> Unit = { buttonModifier, titleModifier, text ->
         CupertinoSectionDefaults.PickerButton(
             modifier = buttonModifier,
@@ -734,7 +688,7 @@ private fun LazySectionScope.picker(
             }
         )
     },
-    content : @Composable () -> Unit,
+    content: @Composable () -> Unit,
     title: @Composable () -> Unit,
 ) = expandableRow(
     key = null,

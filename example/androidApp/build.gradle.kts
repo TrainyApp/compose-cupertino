@@ -1,3 +1,4 @@
+import io.github.alexzhirkevich.cupertino.build.cupertinoCompileSdk
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -10,7 +11,7 @@ val _jvmTarget = findProperty("jvmTarget") as String
 
 android {
     namespace = "com.myapplication"
-    compileSdk = (findProperty("android.compileSdk") as String).toInt()
+    compileSdk { version = cupertinoCompileSdk() }
 
     defaultConfig {
         minSdk = (findProperty("android.minSdk") as String).toInt()

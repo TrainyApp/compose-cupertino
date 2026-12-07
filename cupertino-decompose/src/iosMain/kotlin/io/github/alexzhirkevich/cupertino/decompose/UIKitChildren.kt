@@ -15,25 +15,16 @@
  *
  */
 
-@file: Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+@file:Suppress("INVISIBLE_MEMBER")
 
 
 package io.github.alexzhirkevich.cupertino.decompose
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalContext
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.ExperimentalComposeApi
-import androidx.compose.runtime.State
-import androidx.compose.runtime.currentCompositionLocalContext
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.interop.LocalUIViewController
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
+import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.util.fastFirstOrNull
 import androidx.compose.ui.util.fastMap
@@ -49,16 +40,7 @@ import io.github.alexzhirkevich.cupertino.rememberCupertinoHapticFeedback
 import io.github.alexzhirkevich.cupertino.theme.CupertinoTheme
 import io.github.alexzhirkevich.cupertino.theme.isInitializedCupertinoTheme
 import kotlinx.cinterop.ExperimentalForeignApi
-import platform.UIKit.UIGestureRecognizer
-import platform.UIKit.UIGestureRecognizerDelegateProtocol
-import platform.UIKit.UINavigationController
-import platform.UIKit.UIView
-import platform.UIKit.UIViewController
-import platform.UIKit.addChildViewController
-import platform.UIKit.childViewControllers
-import platform.UIKit.didMoveToParentViewController
-import platform.UIKit.removeFromParentViewController
-import platform.UIKit.willMoveToParentViewController
+import platform.UIKit.*
 
 @OptIn(ExperimentalComposeApi::class)
 @Composable
@@ -66,7 +48,7 @@ fun <C : Any, T : Any> UIKitChildren(
     stack: Value<ChildStack<C, T>>,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-     configuration: ComposeUIViewControllerConfiguration.() -> Unit = {
+    configuration: ComposeUIViewControllerConfiguration.() -> Unit = {
         onFocusBehavior = OnFocusBehavior.DoNothing
     },
     content: @Composable (child: Child.Created<C, T>) -> Unit,

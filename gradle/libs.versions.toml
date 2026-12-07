@@ -1,14 +1,14 @@
 [versions]
-agp = "9.4.0"
-kotlin = "2.4.10"
-compose = "1.12.0"
+agp = "9.4.1"
+kotlin = "2.5.0"
+compose = "1.13.0"
 androidx-appcompat = "1.8.0"
 activity-compose = "1.13.0"
 datetime = "0.8.0"
 material-kolor = "5.0.1"
-decompose = "3.5.0"
-essenty = "2.5.0"
-serialization = "1.12.0-RC"
+decompose = "3.6.2"
+essenty = "2.7.1"
+serialization = "1.13.0"
 atomicfu = "0.33.0"
 #maven-publish="0.25.3"li
 
@@ -32,13 +32,13 @@ compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "c
 compose-uiutil = { group = "org.jetbrains.compose.ui", name = "ui-util", version.ref = "compose" }
 compose-animation = { group = "org.jetbrains.compose.animation", name = "animation", version.ref = "compose" }
 compose-material = { group = "org.jetbrains.compose.material", name = "material", version.ref = "compose" }
-compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version = "1.12.0-alpha03" }
+compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version = "1.13.0" }
 compose-material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version = "1.7.3" }
 
 kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 vanniktech-maven-publish-plugin = { group = "com.vanniktech", name = "gradle-maven-publish-plugin", version = "0.37.0" }
-dokka-gradle-plugin = { group = "org.jetbrains.dokka", name = "org.jetbrains.dokka.gradle.plugin", version = "2.2.0" }
+dokka-gradle-plugin = { group = "org.jetbrains.dokka", name = "org.jetbrains.dokka.gradle.plugin", version = "2.3.0" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

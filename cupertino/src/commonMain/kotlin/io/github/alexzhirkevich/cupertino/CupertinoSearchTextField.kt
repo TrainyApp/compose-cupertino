@@ -39,6 +39,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -95,14 +100,16 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  * Native behavior (default) prevents collapsing when search is focused
  * @param blockScrollWhenFocusedAndEmpty when search field is focused and search is empty
  * [scrollableState] will be blocked (native behavior)
+ * @param textFieldState the [TextFieldState] of the underlying text field
  * */
 @Composable
 fun rememberCupertinoSearchTextFieldState(
     initiallyExpanded: Boolean = true,
     scrollableState: ScrollableState? = null,
-    collapse : (CupertinoSearchTextFieldState) -> Boolean = { !it.isFocused },
-    blockScrollWhenFocusedAndEmpty : Boolean = true,
-) : CupertinoSearchTextFieldState {
+    collapse: (CupertinoSearchTextFieldState) -> Boolean = { !it.isFocused },
+    blockScrollWhenFocusedAndEmpty: Boolean = true,
+    textFieldState: TextFieldState = rememberTextFieldState()
+): CupertinoSearchTextFieldState {
 
     val density = LocalDensity.current
 
@@ -117,6 +124,7 @@ fun rememberCupertinoSearchTextFieldState(
             },
             blockScrollWhenSearchIsFocusedAndEmpty = blockScrollWhenFocusedAndEmpty,
             scrollableState = scrollableState,
+            textFieldState = textFieldState
         ).apply {
             maxHeightPx = density.run { CupertinoSearchTextFieldTokens.MaxHeight.toPx() }
         }
@@ -127,15 +135,10 @@ fun rememberCupertinoSearchTextFieldState(
  * Single line search text field like the UIKit/SwiftUI one. Supports slide-in Cancel button and collapsing
  * via nested scroll connection.
  *
- * Whenever the user edits the text, [onValueChange] is called with the most up to date state
- * represented by [String] with which developer is expected to update their state.
- *
  * Unlike [TextFieldValue] overload, this composable does not let the developer to control
  * selection, cursor and text composition information. Please check [TextFieldValue] and
  * corresponding [BasicTextField] overload for more information.
  *
- * @param value the input [String] text to be shown in the text field
- * @param onValueChange the callback that is triggered when the input service updates the text. An
  * updated text comes as a parameter of the callback
  * @param modifier optional [Modifier] for this text field.
  * @param enabled controls the enabled state of the [BasicTextField]. When `false`, the text
@@ -146,10 +149,10 @@ fun rememberCupertinoSearchTextFieldState(
  * @param textStyle Style configuration that applies at character level such as color, font etc.
  * @param keyboardOptions software keyboard options that contains configuration such as
  * [KeyboardType] and [ImeAction].
- * @param keyboardActions when the input service emits an IME action, the corresponding callback
- * is called. Note that this IME action may be different from what you specified in
- * [KeyboardOptions.imeAction].
- * @param visualTransformation The visual transformation filter for changing the visual
+ * @param onKeyboardActions when the input service emits an IME action, the corresponding callback
+ * is called.
+ * @param lineLimits the [TextFieldLineLimits]
+ * @param outputTransformation The visual transformation filter for changing the visual
  * representation of the input. By default no visual transformation is applied.
  * @param interactionSource the [MutableInteractionSource] representing the stream of
  * [Interaction]s for this TextField. You can create and pass in your own remembered
@@ -159,11 +162,9 @@ fun rememberCupertinoSearchTextFieldState(
 @Composable
 @ExperimentalCupertinoApi
 fun CupertinoSearchTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
     state: CupertinoSearchTextFieldState = rememberCupertinoSearchTextFieldState(),
     colors: CupertinoTextFieldColors = CupertinoSearchTextFieldDefaults.colors(),
-    modifier: Modifier = Modifier,
     paddingValues: PaddingValues = CupertinoSearchTextFieldDefaults.PaddingValues,
     shape: Shape = CupertinoSearchTextFieldDefaults.shape,
     enabled: Boolean = true,
@@ -172,8 +173,9 @@ fun CupertinoSearchTextField(
     keyboardOptions: KeyboardOptions = remember {
         KeyboardOptions(imeAction = ImeAction.Search)
     },
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    onKeyboardActions: KeyboardActionHandler? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
+    outputTransformation: OutputTransformation? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     placeholder: @Composable () -> Unit = {
         CupertinoText("Search")
@@ -181,7 +183,7 @@ fun CupertinoSearchTextField(
     cancelButton: @Composable() (() -> Unit)? = {
         CupertinoSearchTextFieldDefaults
             .cancelButton(
-                onValueChange = onValueChange,
+                textFieldState = state.textFieldState,
                 interactionSource = interactionSource
             )
     },
@@ -198,7 +200,7 @@ fun CupertinoSearchTextField(
 
     val heightDp by remember(state) {
         derivedStateOf {
-            val fraction = (1f - state.progress * (1 + state.paddingToHeight)).coerceIn(0f,1f)
+            val fraction = (1f - state.progress * (1 + state.paddingToHeight)).coerceIn(0f, 1f)
             with(density) { state.maxHeightPx.toDp() * fraction }
         }
     }
@@ -207,9 +209,9 @@ fun CupertinoSearchTextField(
 
     val padding by remember(state, paddingValues, layoutDirection) {
         derivedStateOf {
-            val fraction = if (state.progress <  1 - state.paddingToHeight)
+            val fraction = if (state.progress < 1 - state.paddingToHeight)
                 1f
-            else (1f - (state.progress - (1 - state.paddingToHeight)) / (1 - state.paddingToHeight)).coerceIn(0f,1f)
+            else (1f - (state.progress - (1 - state.paddingToHeight)) / (1 - state.paddingToHeight)).coerceIn(0f, 1f)
 
             paddingValues.copy(
                 layoutDirection = layoutDirection,
@@ -232,8 +234,8 @@ fun CupertinoSearchTextField(
         }
     }
 
-    LaunchedEffect(state.isFocused, value) {
-        state.canScroll = !state.isFocused || value.isNotEmpty()
+    LaunchedEffect(state.isFocused, state.textFieldState.text) {
+        state.canScroll = !state.isFocused || state.textFieldState.text.isNotEmpty()
     }
 
     LaunchedEffect(state, interactionSource) {
@@ -242,10 +244,10 @@ fun CupertinoSearchTextField(
         }
     }
 
-    LaunchedEffect(paddingValues, state.maxHeightPx,density) {
+    LaunchedEffect(paddingValues, state.maxHeightPx, density) {
         density.run {
             val v = (paddingValues.calculateBottomPadding() + paddingValues.calculateTopPadding())
-                    .toPx() / state.maxHeightPx
+                .toPx() / state.maxHeightPx
 
             if (v >= .95f)
                 state.paddingToHeight = 0f
@@ -267,26 +269,23 @@ fun CupertinoSearchTextField(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val alpha = Modifier.graphicsLayer {
-            alpha = ((1f - state.progress * 4 / (1 - state.paddingToHeight) ) ).coerceIn(0f, 1f)
+            alpha = ((1f - state.progress * 4 / (1 - state.paddingToHeight))).coerceIn(0f, 1f)
         }
 
         CupertinoBorderedTextField(
+            state.textFieldState,
             modifier = Modifier
                 .weight(1f)
                 .focusable(),
-            value = value,
-            onValueChange = onValueChange,
             enabled = enabled,
             readOnly = readOnly,
             colors = colors,
             textStyle = textStyle,
             shape = shape,
             keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            singleLine = true,
-            maxLines = 1,
-            minLines = 1,
-            visualTransformation = visualTransformation,
+            onKeyboardActions = onKeyboardActions,
+            lineLimits = lineLimits,
+            outputTransformation = outputTransformation,
             interactionSource = interactionSource,
             trailingIcon = {
                 Box(alpha) {
@@ -380,7 +379,7 @@ object CupertinoSearchTextFieldDefaults {
     @OptIn(ExperimentalCupertinoApi::class)
     @Composable
     fun cancelButton(
-        onValueChange: (String) -> Unit,
+        textFieldState: TextFieldState,
         colors: CupertinoButtonColors = plainButtonColors(),
         interactionSource: MutableInteractionSource,
         content: @Composable RowScope.() -> Unit = { CupertinoText("Cancel") },
@@ -394,7 +393,7 @@ object CupertinoSearchTextFieldDefaults {
             interactionSource = interactionSource,
             contentPadding = PaddingValues(6.dp, 4.dp, 0.dp, 4.dp),
             onClick = {
-                onValueChange("")
+                textFieldState.edit { revertAllChanges() }
                 focusManager.clearFocus(true)
             },
             content = content
@@ -472,11 +471,12 @@ internal object CupertinoSearchTextFieldTokens {
 }
 
 class CupertinoSearchTextFieldState internal constructor(
-    initiallyExpanded : Boolean,
-    blockScrollWhenSearchIsFocusedAndEmpty : Boolean,
+    initiallyExpanded: Boolean,
+    blockScrollWhenSearchIsFocusedAndEmpty: Boolean,
     private val collapse: (CupertinoSearchTextFieldState) -> Boolean,
     private val scrollableState: ScrollableState?,
-)  {
+    val textFieldState: TextFieldState
+) {
 
     /**
      * Nested scroll connection that should be applied to scrollable container or it's host.
@@ -501,7 +501,6 @@ class CupertinoSearchTextFieldState internal constructor(
      * */
     var isFocused: Boolean by mutableStateOf(false)
         private set
-
 
 
     internal var canScroll: Boolean by mutableStateOf(true)
@@ -538,7 +537,7 @@ class CupertinoSearchTextFieldState internal constructor(
         // text field can't be collapsed if scrollable state can't be scrolled
         val willBeExpanded = scrollableState
             ?.let { !it.canScrollForward && !it.canScrollBackward } == true ||
-            collapsedBy / (1 - paddingToHeight) <= maxHeightPx * .75
+                collapsedBy / (1 - paddingToHeight) <= maxHeightPx * .75
 
 
         animate(progress, if (willBeExpanded) 0f else 1f) { v, _ ->
@@ -554,19 +553,19 @@ class CupertinoSearchTextFieldState internal constructor(
 
 private class CupertinoSearchTextFieldNestedScroll(
     private val state: CupertinoSearchTextFieldState,
-    private val blockScrollWhenSearchIsFocusedAndEmpty : Boolean,
+    private val blockScrollWhenSearchIsFocusedAndEmpty: Boolean,
     private val scrollableState: ScrollableState?,
 ) : NestedScrollConnection {
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
 
         //  consume all scroll when scroll is blocked
-        if (blockScrollWhenSearchIsFocusedAndEmpty && !state.canScroll){
+        if (blockScrollWhenSearchIsFocusedAndEmpty && !state.canScroll) {
             return available
         }
 
         // search should collapse after scrollable container reached top
-        if (available.y > 0 && scrollableState?.canScrollBackward == true){
+        if (available.y > 0 && scrollableState?.canScrollBackward == true) {
             return Offset.Zero
         }
         return Offset(0f, state.onScroll(available.y))

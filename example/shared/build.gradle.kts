@@ -14,7 +14,7 @@
  *  limitations under the License.
  *
  */
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import io.github.alexzhirkevich.cupertino.build.cupertinoCompileSdk
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -28,12 +28,13 @@ plugins {
 val _jvmTarget = findProperty("jvmTarget") as String
 
 kotlin {
-
     applyDefaultHierarchyTemplate()
 
     android {
         namespace = "com.example.shared"
-        compileSdk = (findProperty("android.compileSdk") as String).toInt()
+        compileSdk {
+            version = cupertinoCompileSdk()
+        }
 
         minSdk {
             release((findProperty("android.minSdk") as String).toInt())
@@ -46,10 +47,11 @@ kotlin {
     jvm("desktop")
     js {
         browser()
+        binaries.executable()
     }
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
+        binaries.executable()
     }
 
     listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->

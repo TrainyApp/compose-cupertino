@@ -5,6 +5,7 @@
 import com.android.build.api.variant.impl.KotlinMultiplatformAndroidCompilationImpl
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinMultiplatform
+import io.github.alexzhirkevich.cupertino.build.cupertinoCompileSdk
 import org.jetbrains.dokka.gradle.workers.ProcessIsolation
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
@@ -23,7 +24,7 @@ plugins {
 
 val _jvmTarget = findProperty("jvmTarget") as String
 
-fun KotlinHierarchyBuilder.withAndroidLibrary(){
+fun KotlinHierarchyBuilder.withAndroidLibrary() {
     withCompilations { it is KotlinMultiplatformAndroidCompilationImpl }
 }
 
@@ -58,8 +59,10 @@ kotlin {
     jvm("desktop")
     android {
         //noinspection WrongGradleMethod
-        namespace = "io.github.alexzhirkevich.${name.filter { it.isLetter() }}"
-        compileSdk = (findProperty("android.compileSdk") as String).toInt()
+        namespace = "io.github.alexzhirkevich.${project.name.filter { it.isLetter() }}"
+        compileSdk {
+            version = cupertinoCompileSdk()
+        }
 
         minSdk { version = release((findProperty("android.minSdk") as String).toInt()) }
 
@@ -80,10 +83,12 @@ kotlin {
 
     js {
         browser()
+        binaries.executable()
     }
 
     wasmJs {
         browser()
+        binaries.executable()
     }
 
     iosArm64()

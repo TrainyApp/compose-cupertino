@@ -11,58 +11,28 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.LocalContentColor
-import io.github.alexzhirkevich.cupertino.CupertinoButtonTokens
-import io.github.alexzhirkevich.cupertino.CupertinoDatePickerDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoDatePickerState
-import io.github.alexzhirkevich.cupertino.CupertinoDropdownMenuDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoHorizontalDivider
-import io.github.alexzhirkevich.cupertino.CupertinoIcon
-import io.github.alexzhirkevich.cupertino.CupertinoText
-import io.github.alexzhirkevich.cupertino.CupertinoTextField
-import io.github.alexzhirkevich.cupertino.CupertinoTextFieldColors
-import io.github.alexzhirkevich.cupertino.CupertinoTextFieldDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoTimePickerState
-import io.github.alexzhirkevich.cupertino.ExperimentalCupertinoApi
-import io.github.alexzhirkevich.cupertino.ProvideTextStyle
-import io.github.alexzhirkevich.cupertino.copy
-import io.github.alexzhirkevich.cupertino.cupertinoTween
+import io.github.alexzhirkevich.cupertino.*
 import io.github.alexzhirkevich.cupertino.icons.CupertinoIcons
 import io.github.alexzhirkevich.cupertino.icons.outlined.ChevronDown
 import io.github.alexzhirkevich.cupertino.icons.outlined.ChevronUp
 import io.github.alexzhirkevich.cupertino.theme.CupertinoTheme
-import io.github.alexzhirkevich.cupertino.toStringWithLeadingZero
 import io.github.alexzhirkevich.defaultLocale
 
 interface SectionScope
@@ -128,8 +98,8 @@ fun SectionScope.SectionLink(
     onClickLabel: String? = null,
     indication: Indication? = LocalIndication.current,
     interactionSource: MutableInteractionSource? = null,
-    caption : @Composable () -> Unit = {},
-    chevron : @Composable () -> Unit = {
+    caption: @Composable () -> Unit = {},
+    chevron: @Composable () -> Unit = {
         CupertinoSectionDefaults.LabelChevron()
     },
     title: @Composable () -> Unit,
@@ -172,9 +142,9 @@ fun SectionScope.SectionDropdownMenu(
     icon: @Composable () -> Unit = {},
     onClickLabel: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    selectedLabel : @Composable () -> Unit = {},
+    selectedLabel: @Composable () -> Unit = {},
     title: @Composable () -> Unit,
-    menu : @Composable (PaddingValues) -> Unit,
+    menu: @Composable (PaddingValues) -> Unit,
 ) = LabelWithCustomChevron(
     modifier = modifier,
     chevron = {
@@ -183,7 +153,7 @@ fun SectionScope.SectionDropdownMenu(
             val defaultPadding = CupertinoDropdownMenuDefaults.PaddingValues
             val padding = defaultPadding.copy(
                 top = defaultPadding.calculateTopPadding() + CupertinoSectionTokens.VerticalPadding,
-                bottom =  defaultPadding.calculateBottomPadding() + CupertinoSectionTokens.VerticalPadding,
+                bottom = defaultPadding.calculateBottomPadding() + CupertinoSectionTokens.VerticalPadding,
                 start = 0.dp,
                 end = 0.dp
             )
@@ -217,16 +187,16 @@ fun SectionScope.SectionDropdownMenu(
 @Composable
 fun SectionScope.SectionDatePicker(
     state: CupertinoDatePickerState,
-    expanded : Boolean,
+    expanded: Boolean,
     modifier: Modifier = Modifier,
-    onExpandedChange : (Boolean) -> Unit,
+    onExpandedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
     leadingContent: @Composable () -> Unit = {},
-    buttonColor : Color = Color.Unspecified,
-    button : @Composable (
-        buttonModifier : Modifier,
+    buttonColor: Color = Color.Unspecified,
+    button: @Composable (
+        buttonModifier: Modifier,
         titleModifier: Modifier,
-        text : String
+        text: String
     ) -> Unit = { buttonModifier, titleModifier, text ->
         CupertinoSectionDefaults.PickerButton(
             modifier = buttonModifier,
@@ -240,7 +210,7 @@ fun SectionScope.SectionDatePicker(
             }
         )
     },
-    picker : @Composable () -> Unit,
+    picker: @Composable () -> Unit,
     title: @Composable () -> Unit,
 ) = Picker(
     modifier = modifier,
@@ -265,7 +235,7 @@ fun SectionScope.SectionDatePicker(
         }.value
     },
     content = {
-        Box(Modifier.padding(horizontal = 6.dp)){
+        Box(Modifier.padding(horizontal = 6.dp)) {
             picker()
         }
     }
@@ -279,7 +249,7 @@ fun SectionScope.SectionTimePicker(
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    buttonColor : Color = Color.Unspecified,
+    buttonColor: Color = Color.Unspecified,
     leadingContent: @Composable () -> Unit = {},
     button: @Composable (buttonModifier: Modifier, titleModifier: Modifier, text: String) -> Unit =
         { buttonModifier, titleModifier, text ->
@@ -295,7 +265,7 @@ fun SectionScope.SectionTimePicker(
                 }
             )
         },
-    picker : @Composable () -> Unit,
+    picker: @Composable () -> Unit,
     title: @Composable () -> Unit,
 ) = Picker(
     modifier = modifier,
@@ -323,8 +293,7 @@ fun SectionScope.SectionTimePicker(
 @ExperimentalCupertinoApi
 @Composable
 fun SectionScope.SectionTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     readOnly: Boolean = false,
@@ -333,21 +302,17 @@ fun SectionScope.SectionTextField(
     trailingIcon: @Composable ((InteractionSource) -> Unit)? = {
         val focused by it.collectIsFocusedAsState()
 
-        val updatedValueChange by rememberUpdatedState(onValueChange)
-
         CupertinoSectionDefaults.TextFieldClearButton(
-            visible = focused && value.isNotEmpty(),
+            visible = focused && state.text.isNotEmpty(),
             onClick = {
-                updatedValueChange.invoke("")
+                state.edit { revertAllChanges() }
             }
         )
     },
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    outputTransformation: OutputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
+    onKeyboardActions: KeyboardActionHandler? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
     interactionSource: MutableInteractionSource? = null,
     colors: CupertinoTextFieldColors? = null,
 ) = SectionItem(
@@ -365,18 +330,15 @@ fun SectionScope.SectionTextField(
                 }
 
                 CupertinoTextField(
-                    value = value,
-                    onValueChange = onValueChange,
+                    state,
                     modifier = Modifier.fillMaxWidth(),
                     colors = colors ?: CupertinoTextFieldDefaults.colors(),
                     enabled = enabled,
                     readOnly = readOnly,
-                    visualTransformation = visualTransformation,
+                    outputTransformation = outputTransformation,
                     keyboardOptions = keyboardOptions,
-                    keyboardActions = keyboardActions,
-                    singleLine = singleLine,
-                    maxLines = maxLines,
-                    minLines = minLines,
+                    onKeyboardActions = onKeyboardActions,
+                    lineLimits = lineLimits,
                     placeholder = placeholder,
                     interactionSource = actualInteractionSource,
                     trailingIcon = trailingIcon?.let {
@@ -437,16 +399,15 @@ private fun LabelCaption(content: @Composable () -> Unit) {
 }
 
 
-
 @ExperimentalCupertinoApi
 @Composable
 private fun SectionScope.ExpandableRow(
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit,
-    belowContentExpanded : Boolean,
-    belowContent : @Composable () -> Unit,
-    trailingContent : @Composable () -> Unit,
-    leadingContent : @Composable () -> Unit
+    belowContentExpanded: Boolean,
+    belowContent: @Composable () -> Unit,
+    trailingContent: @Composable () -> Unit,
+    leadingContent: @Composable () -> Unit
 ) = InternalItem { padding ->
 
     var expandedBeforeAnimation by rememberSaveable {
@@ -502,15 +463,15 @@ private fun SectionScope.ExpandableRow(
 @Composable
 private fun SectionScope.Picker(
     modifier: Modifier = Modifier,
-    expanded : Boolean,
-    text : @Composable () -> String,
-    onExpandedChange : (Boolean) -> Unit,
+    expanded: Boolean,
+    text: @Composable () -> String,
+    onExpandedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
     leadingContent: @Composable () -> Unit = {},
-    button : @Composable (
-        buttonModifier : Modifier,
+    button: @Composable (
+        buttonModifier: Modifier,
         titleModifier: Modifier,
-        text : String
+        text: String
     ) -> Unit = { buttonModifier, titleModifier, text ->
         CupertinoSectionDefaults.PickerButton(
             modifier = buttonModifier,
@@ -523,7 +484,7 @@ private fun SectionScope.Picker(
             }
         )
     },
-    content : @Composable () -> Unit,
+    content: @Composable () -> Unit,
     title: @Composable () -> Unit,
 ) = ExpandableRow(
     modifier = modifier,
@@ -566,8 +527,8 @@ private fun SectionScope.Picker(
 
 @Composable
 private fun InternalItem(
-    minHeight : Dp = CupertinoSectionTokens.MinHeight,
-    content : @Composable (PaddingValues) -> Unit
+    minHeight: Dp = CupertinoSectionTokens.MinHeight,
+    content: @Composable (PaddingValues) -> Unit
 ) {
     val itemsPadding = CupertinoSectionDefaults.PaddingValues
 

@@ -15,7 +15,8 @@
  *
  */
 
-@file:OptIn(ExperimentalCupertinoApi::class, ExperimentalLayoutApi::class,
+@file:OptIn(
+    ExperimentalCupertinoApi::class, ExperimentalLayoutApi::class,
     ExperimentalStdlibApi::class
 )
 /*
@@ -40,40 +41,15 @@ import IsIos
 import RootComponent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.ScrollableState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,110 +59,23 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
-import io.github.alexzhirkevich.cupertino.CupertinoActionSheet
-import io.github.alexzhirkevich.cupertino.CupertinoActionSheetNative
-import io.github.alexzhirkevich.cupertino.CupertinoActivityIndicator
-import io.github.alexzhirkevich.cupertino.CupertinoAlertDialog
-import io.github.alexzhirkevich.cupertino.CupertinoAlertDialogNative
-import io.github.alexzhirkevich.cupertino.CupertinoBottomSheetContent
-import io.github.alexzhirkevich.cupertino.CupertinoBottomSheetScaffold
-import io.github.alexzhirkevich.cupertino.CupertinoBottomSheetScaffoldDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoButton
-import io.github.alexzhirkevich.cupertino.CupertinoButtonDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoButtonSize
-import io.github.alexzhirkevich.cupertino.CupertinoDatePicker
-import io.github.alexzhirkevich.cupertino.CupertinoDatePickerNative
-import io.github.alexzhirkevich.cupertino.CupertinoDatePickerState
-import io.github.alexzhirkevich.cupertino.CupertinoDateTimePicker
-import io.github.alexzhirkevich.cupertino.CupertinoDateTimePickerNative
-import io.github.alexzhirkevich.cupertino.CupertinoDateTimePickerState
-import io.github.alexzhirkevich.cupertino.CupertinoDropdownMenu
-import io.github.alexzhirkevich.cupertino.CupertinoIcon
-import io.github.alexzhirkevich.cupertino.CupertinoIconButton
-import io.github.alexzhirkevich.cupertino.CupertinoIconDefaults
-import io.github.alexzhirkevich.cupertino.MenuAction
-import io.github.alexzhirkevich.cupertino.CupertinoNavigationBar
-import io.github.alexzhirkevich.cupertino.CupertinoNavigationBarItem
-import io.github.alexzhirkevich.cupertino.CupertinoWheelPicker
-import io.github.alexzhirkevich.cupertino.CupertinoPickerState
-import io.github.alexzhirkevich.cupertino.CupertinoSearchTextField
-import io.github.alexzhirkevich.cupertino.CupertinoSearchTextFieldDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoSegmentedControl
-import io.github.alexzhirkevich.cupertino.CupertinoSegmentedControlTab
-import io.github.alexzhirkevich.cupertino.CupertinoSheetValue
-import io.github.alexzhirkevich.cupertino.CupertinoSlider
-import io.github.alexzhirkevich.cupertino.CupertinoSwitch
-import io.github.alexzhirkevich.cupertino.CupertinoText
-import io.github.alexzhirkevich.cupertino.CupertinoTimePicker
-import io.github.alexzhirkevich.cupertino.CupertinoTimePickerNative
-import io.github.alexzhirkevich.cupertino.CupertinoTimePickerState
-import io.github.alexzhirkevich.cupertino.CupertinoTopAppBar
-import io.github.alexzhirkevich.cupertino.MenuSection
-import io.github.alexzhirkevich.cupertino.CupertinoBorderedTextField
-import io.github.alexzhirkevich.cupertino.CupertinoBorderedTextFieldDefaults
-import io.github.alexzhirkevich.cupertino.CupertinoBottomSheetScaffoldState
-import io.github.alexzhirkevich.cupertino.CupertinoCheckBox
-import io.github.alexzhirkevich.cupertino.CupertinoNavigationTitle
-import io.github.alexzhirkevich.cupertino.CupertinoSwipeBox
-import io.github.alexzhirkevich.cupertino.CupertinoSwipeBoxItem
-import io.github.alexzhirkevich.cupertino.CupertinoSwipeBoxValue
-import io.github.alexzhirkevich.cupertino.CupertinoTextField
-import io.github.alexzhirkevich.cupertino.CupertinoTriStateCheckBox
-import io.github.alexzhirkevich.cupertino.ExperimentalCupertinoApi
-import io.github.alexzhirkevich.cupertino.LocalContainerColor
-import io.github.alexzhirkevich.cupertino.PresentationDetent
-import io.github.alexzhirkevich.cupertino.PresentationStyle
-import io.github.alexzhirkevich.cupertino.SwipeBoxBehavior
+import io.github.alexzhirkevich.cupertino.*
 import io.github.alexzhirkevich.cupertino.adaptive.icons.AdaptiveIcons
 import io.github.alexzhirkevich.cupertino.adaptive.icons.Add
 import io.github.alexzhirkevich.cupertino.adaptive.icons.Settings
 import io.github.alexzhirkevich.cupertino.adaptive.icons.Share
-import io.github.alexzhirkevich.cupertino.cancel
-import io.github.alexzhirkevich.cupertino.default
-import io.github.alexzhirkevich.cupertino.destructive
 import io.github.alexzhirkevich.cupertino.icons.CupertinoIcons
+import io.github.alexzhirkevich.cupertino.icons.filled.Gearshape
+import io.github.alexzhirkevich.cupertino.icons.filled.Person
 import io.github.alexzhirkevich.cupertino.icons.outlined.*
-import io.github.alexzhirkevich.cupertino.icons.filled.*
-import io.github.alexzhirkevich.cupertino.isNavigationBarTransparent
-import io.github.alexzhirkevich.cupertino.isTopBarTransparent
-import io.github.alexzhirkevich.cupertino.isTowardsEnd
-import io.github.alexzhirkevich.cupertino.isTowardsStart
-import io.github.alexzhirkevich.cupertino.rememberCupertinoBottomSheetScaffoldState
-import io.github.alexzhirkevich.cupertino.rememberCupertinoDatePickerState
-import io.github.alexzhirkevich.cupertino.rememberCupertinoDateTimePickerState
-import io.github.alexzhirkevich.cupertino.rememberCupertinoPickerState
-import io.github.alexzhirkevich.cupertino.rememberCupertinoSearchTextFieldState
-import io.github.alexzhirkevich.cupertino.rememberCupertinoSheetState
-import io.github.alexzhirkevich.cupertino.rememberCupertinoSwipeBoxState
-import io.github.alexzhirkevich.cupertino.rememberCupertinoTimePickerState
-import io.github.alexzhirkevich.cupertino.section.CupertinoLinkIcon
-import io.github.alexzhirkevich.cupertino.section.CupertinoSection
-import io.github.alexzhirkevich.cupertino.section.CupertinoSectionDefaults
-import io.github.alexzhirkevich.cupertino.section.ProvideSectionStyle
-import io.github.alexzhirkevich.cupertino.section.SectionItem
-import io.github.alexzhirkevich.cupertino.section.SectionLink
-import io.github.alexzhirkevich.cupertino.section.SectionScope
-import io.github.alexzhirkevich.cupertino.section.SectionStyle
-import io.github.alexzhirkevich.cupertino.section.link
-import io.github.alexzhirkevich.cupertino.section.section
-import io.github.alexzhirkevich.cupertino.section.sectionContainerBackground
-import io.github.alexzhirkevich.cupertino.section.sectionTitle
-import io.github.alexzhirkevich.cupertino.theme.CupertinoColors
-import io.github.alexzhirkevich.cupertino.theme.CupertinoTheme
-import io.github.alexzhirkevich.cupertino.theme.systemBlue
-import io.github.alexzhirkevich.cupertino.theme.systemCyan
-import io.github.alexzhirkevich.cupertino.theme.systemGray
-import io.github.alexzhirkevich.cupertino.theme.systemGreen
-import io.github.alexzhirkevich.cupertino.theme.systemIndigo
-import io.github.alexzhirkevich.cupertino.theme.systemOrange
-import io.github.alexzhirkevich.cupertino.theme.systemPurple
-import io.github.alexzhirkevich.cupertino.theme.systemRed
+import io.github.alexzhirkevich.cupertino.section.*
+import io.github.alexzhirkevich.cupertino.theme.*
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.reflect.KClass
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 private enum class PickerTab {
     Picker, Time, Date, DateTime
@@ -220,14 +109,14 @@ fun CupertinoWidgetsScreen(
         mutableStateOf(false)
     }
 
-    LaunchedEffect(scrollState.isScrollInProgress){
-        if (scrollState.isScrollInProgress){
+    LaunchedEffect(scrollState.isScrollInProgress) {
+        if (scrollState.isScrollInProgress) {
             focusManager.clearFocus(force = true)
         }
     }
 
-    LaunchedEffect(scaffoldState.bottomSheetState.targetValue){
-        if (scaffoldState.bottomSheetState.targetValue == CupertinoSheetValue.Hidden){
+    LaunchedEffect(scaffoldState.bottomSheetState.targetValue) {
+        if (scaffoldState.bottomSheetState.targetValue == CupertinoSheetValue.Hidden) {
             focusManager.clearFocus(force = true)
         }
     }
@@ -239,11 +128,11 @@ fun CupertinoWidgetsScreen(
                 .secondarySystemBackground,
         ),
         sheetContent = {
-           SheetSample(
-               scaffoldState = scaffoldState,
-               sheetListState = sheetListState,
-               sheetSectionColor = sheetSectionColor
-           )
+            SheetSample(
+                scaffoldState = scaffoldState,
+                sheetListState = sheetListState,
+                sheetSectionColor = sheetSectionColor
+            )
         },
         scaffoldState = scaffoldState,
         topBar = {
@@ -254,10 +143,10 @@ fun CupertinoWidgetsScreen(
             )
         },
         bottomBar = {
-           BottomBarSample(
-               scrollState = scrollState,
-               nativePickers = nativePickers.value
-           )
+            BottomBarSample(
+                scrollState = scrollState,
+                nativePickers = nativePickers.value
+            )
         }
     ) { pv ->
         Body(
@@ -276,7 +165,7 @@ private fun Body(
     scrollState: ScrollState,
     component: CupertinoWidgetsComponent,
     scaffoldState: CupertinoBottomSheetScaffoldState,
-    nativePickers : MutableState<Boolean>
+    nativePickers: MutableState<Boolean>
 ) {
 
     val coroutineScope = rememberCoroutineScope()
@@ -302,14 +191,7 @@ private fun Body(
             CupertinoNavigationTitle {
                 Text("Cupertino")
             }
-            var searchValue by remember {
-                mutableStateOf("")
-            }
             CupertinoSearchTextField(
-                value = searchValue,
-                onValueChange = {
-                    searchValue = it
-                },
                 state = searchState,
                 paddingValues = CupertinoSearchTextFieldDefaults.PaddingValues +
                         PaddingValues(bottom = 12.dp)
@@ -340,11 +222,6 @@ private fun Body(
                 },
                 onNavigate = component::onNavigate
             )
-
-            CupertinoSection {
-                SwipeBoxExample(scrollState)
-                SwipeBoxExample(scrollState)
-            }
 
             CupertinoSection(
                 title = {
@@ -497,126 +374,11 @@ private fun PickersSection(
     }
 }
 
-@OptIn(ExperimentalCupertinoApi::class)
-@Composable
-private fun SwipeBoxExample(scrollableState: ScrollableState) {
-    val state = rememberCupertinoSwipeBoxState(
-        scrollableState = scrollableState
-    )
-
-    val scope = rememberCoroutineScope()
-
-    CupertinoSwipeBox(
-        modifier = Modifier
-            .fillMaxWidth(),
-        state = state,
-        startToEndBehavior = SwipeBoxBehavior.Expandable,
-        items = {
-            when {
-                state.dismissDirection.isTowardsStart -> {
-                    CupertinoSwipeBoxItem(
-                        onClick = {
-                            scope.launch {
-                                if (state.currentValue == CupertinoSwipeBoxValue.DismissedToStart) {
-                                    state.reset()
-                                } else {
-                                    state.animateTo(CupertinoSwipeBoxValue.DismissedToStart)
-                                }
-                            }
-                        },
-                        color = CupertinoColors.systemRed,
-                        icon = {
-                            Icon(
-                                imageVector = CupertinoIcons.Filled.Trash,
-                                contentDescription = "Delete"
-                            )
-                        },
-                        label = {
-                            Text("Delete")
-                        }
-                    )
-                    CupertinoSwipeBoxItem(
-                        onClick = {
-                            scope.launch { state.reset() }
-                        },
-                        color = CupertinoColors.systemOrange,
-                        icon = {
-                            Icon(
-                                imageVector = CupertinoIcons.Filled.SpeakerSlash,
-                                contentDescription = "Mute"
-                            )
-                        },
-                        label = {
-                            Text("Mute")
-                        }
-                    )
-                }
-
-                state.dismissDirection.isTowardsEnd -> {
-                    CupertinoSwipeBoxItem(
-                        onClick = {
-                            scope.launch { state.reset() }
-                        },
-                        color = CupertinoColors.systemGray,
-                        icon = {
-                            Icon(
-                                imageVector = CupertinoIcons.Filled.BubbleLeft,
-                                contentDescription = "Unread"
-                            )
-                        },
-                        label = {
-                            Text("Unread")
-                        }
-                    )
-                    CupertinoSwipeBoxItem(
-                        onClick = {
-                            scope.launch { state.reset() }
-                        },
-                        color = CupertinoColors.systemGreen,
-                        icon = {
-                            Icon(
-                                imageVector = CupertinoIcons.Filled.Pin,
-                                contentDescription = "Pin"
-                            )
-                        },
-                        label = {
-                            Text("Pin")
-
-                        }
-                    )
-                }
-
-                else -> {
-                    // Empty content on collapsed state to avoid clipping artifacts
-                }
-            }
-        }
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .height(72.dp)
-                .background(LocalContainerColor.current)
-                .clickable {}
-                .padding(
-                    start = CupertinoSectionDefaults.PaddingValues
-                        .calculateStartPadding(LocalLayoutDirection.current)
-                )
-        ) {
-            Text(
-                modifier = Modifier
-                    .align(Alignment.CenterStart),
-                text = "Swipe horizontally"
-            )
-        }
-    }
-}
-
 @Composable
 private fun TopBarSample(
-    scrollState : ScrollState,
-    nativePickers : Boolean,
-    component : CupertinoWidgetsComponent
+    scrollState: ScrollState,
+    nativePickers: Boolean,
+    component: CupertinoWidgetsComponent
 ) {
     val density = LocalDensity.current
 
@@ -663,7 +425,7 @@ private fun TopBarSample(
 
 @Composable
 private fun BottomBarSample(
-    scrollState : ScrollState,
+    scrollState: ScrollState,
     nativePickers: Boolean
 ) {
     var tab by remember {
@@ -708,9 +470,9 @@ private fun BottomBarSample(
 
 @Composable
 private fun SheetSample(
-    scaffoldState : CupertinoBottomSheetScaffoldState,
-    sheetListState : LazyListState,
-    sheetSectionColor : Color
+    scaffoldState: CupertinoBottomSheetScaffoldState,
+    sheetListState: LazyListState,
+    sheetSectionColor: Color
 ) {
 
     val coroutineScope = rememberCoroutineScope()
@@ -740,14 +502,14 @@ private fun SheetSample(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = sheetListState,
-            contentPadding = pv ,
+            contentPadding = pv,
         ) {
 
             section(
                 color = sheetSectionColor
             ) {
                 repeat(100) {
-                    link(onClick = {}){
+                    link(onClick = {}) {
                         CupertinoText("Item $it")
                     }
                 }
@@ -760,7 +522,7 @@ private fun SheetSample(
 }
 
 @Composable
-private operator fun PaddingValues.plus(other : PaddingValues) : PaddingValues{
+private operator fun PaddingValues.plus(other: PaddingValues): PaddingValues {
     val layoutDirection = LocalLayoutDirection.current
 
     return PaddingValues(
@@ -789,7 +551,7 @@ fun PickerExample(
 
 @Composable
 fun TimePickerExample(
-    state : CupertinoTimePickerState, native : Boolean
+    state: CupertinoTimePickerState, native: Boolean
 ) {
     if (native) {
         CupertinoTimePickerNative(
@@ -825,7 +587,7 @@ fun DatePickerExample(
 @OptIn(ExperimentalCupertinoApi::class)
 @Composable
 fun DateTimePicker(
-    state : CupertinoDateTimePickerState, native: Boolean
+    state: CupertinoDateTimePickerState, native: Boolean
 ) {
 
     if (native) {
@@ -934,16 +696,9 @@ private fun SectionScope.SwitchAndProgressBar() {
         }
     }
 
-    SectionItem() {
-        var v by remember {
-            mutableStateOf("")
-        }
-
+    SectionItem {
         CupertinoTextField(
-            value = v,
-            onValueChange = {
-                v = it
-            },
+            rememberTextFieldState(),
             placeholder = {
                 CupertinoText("Text field...")
             },
@@ -952,15 +707,8 @@ private fun SectionScope.SwitchAndProgressBar() {
 
 
     SectionItem {
-        var v by remember {
-            mutableStateOf("")
-        }
-
         CupertinoBorderedTextField(
-            value = v,
-            onValueChange = {
-                v = it
-            },
+            rememberTextFieldState(),
             placeholder = {
                 CupertinoText("Text field...")
             },
@@ -970,11 +718,11 @@ private fun SectionScope.SwitchAndProgressBar() {
             ),
             shape = CupertinoTheme.shapes.large,
             leadingIcon = {
-                  CupertinoIcon(
-                      modifier = Modifier.height(CupertinoIconDefaults.MediumSize),
-                      imageVector = CupertinoIcons.Outlined.FaceSmiling,
-                      contentDescription = null
-                  )
+                CupertinoIcon(
+                    modifier = Modifier.height(CupertinoIconDefaults.MediumSize),
+                    imageVector = CupertinoIcons.Outlined.FaceSmiling,
+                    contentDescription = null
+                )
             },
             trailingIcon = {
                 CupertinoIcon(
@@ -989,7 +737,7 @@ private fun SectionScope.SwitchAndProgressBar() {
 
 @Composable
 private fun ColorButtons(
-    onColorsChanged : (light : Color, dark : Color) -> Unit
+    onColorsChanged: (light: Color, dark: Color) -> Unit
 ) {
 
     Row(
@@ -1095,8 +843,8 @@ private fun SectionScope.ButtonsExample() {
             CupertinoCheckBox(checked = a, onCheckedChange = { a = it })
             CupertinoCheckBox(checked = b, onCheckedChange = { b = it })
             CupertinoTriStateCheckBox(state = c, onClick = {
-                c = when (c){
-                    ToggleableState.On ->  ToggleableState.Off
+                c = when (c) {
+                    ToggleableState.On -> ToggleableState.Off
                     ToggleableState.Off -> ToggleableState.Indeterminate
                     ToggleableState.Indeterminate -> ToggleableState.On
                 }
@@ -1519,7 +1267,7 @@ private fun DropdownExample() {
 
 @Composable
 private fun LinksWithIcons(
-    onSheetClicked : () -> Unit,
+    onSheetClicked: () -> Unit,
     onNavigate: (KClass<out RootComponent.Child>) -> Unit,
 ) {
     CupertinoSection {

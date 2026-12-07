@@ -23,7 +23,6 @@ package io.github.alexzhirkevich.cupertino
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
@@ -35,10 +34,7 @@ import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import org.jetbrains.skia.FilterTileMode
-import org.jetbrains.skia.ImageFilter
-import org.jetbrains.skia.RuntimeEffect
-import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.*
 
 /**
  * Heavily influenced by
@@ -121,7 +117,7 @@ internal actual class HazeNode actual constructor(
         val blurRadiusPx = with(density) {
             blurRadius.toPx()
         }
-        val sigma = BlurEffect.convertRadiusToSigma(blurRadiusPx)
+        val sigma = MaskFilter.convertRadiusToSigma(blurRadiusPx)
         return ImageFilter.makeBlur(
             sigmaX = sigma,
             sigmaY = sigma,

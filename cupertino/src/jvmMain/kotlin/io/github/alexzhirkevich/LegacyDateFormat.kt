@@ -62,13 +62,13 @@ internal object LegacyDateFormat {
             CupertinoDatePickerDefaults.YearAbbrMonthDaySkeleton -> {
                 return DateTimeFormatter
                     .ofLocalizedDate(FormatStyle.MEDIUM)
-                    .localizedBy(locale)
+                    .withLocale(locale)
                     .format(Instant.ofEpochMilli(utcTimeMillis).atOffset(ZoneOffset.UTC))
             }
             CupertinoDatePickerDefaults.YearMonthWeekdayDaySkeleton -> {
                 return DateTimeFormatter
                     .ofLocalizedDate(FormatStyle.FULL)
-                    .localizedBy(locale)
+                    .withLocale(locale)
                     .format(Instant.ofEpochMilli(utcTimeMillis).atOffset(ZoneOffset.UTC))
             }
             CupertinoDatePickerDefaults.YearMonthSkeleton -> "LLLL yyyy"
