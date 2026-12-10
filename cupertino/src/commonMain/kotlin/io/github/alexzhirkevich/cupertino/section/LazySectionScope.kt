@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -397,9 +398,7 @@ fun LazySectionScope.textField(
 
         CupertinoSectionDefaults.TextFieldClearButton(
             visible = focused && state.text.isNotEmpty(),
-            onClick = {
-                state.edit { revertAllChanges() }
-            }
+            onClick = { state.clearText() }
         )
     },
     outputTransformation: OutputTransformation? = null,
