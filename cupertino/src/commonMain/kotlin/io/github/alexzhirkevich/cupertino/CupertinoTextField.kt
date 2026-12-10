@@ -137,7 +137,9 @@ fun CupertinoSecureTextField(
     onKeyboardActions: KeyboardActionHandler? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     contentAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    colors: CupertinoTextFieldColors = CupertinoTextFieldDefaults.colors()
+    colors: CupertinoTextFieldColors = CupertinoTextFieldDefaults.colors(),
+    textObfuscationMode: TextObfuscationMode = TextObfuscationMode.System,
+    textObfuscationCharacter: Char = '\u2022',
 ) {
     // If color is not provided via the text style, use content color as a default
     val textColor = textStyle.color.takeOrElse {
@@ -169,6 +171,8 @@ fun CupertinoSecureTextField(
             onKeyboardAction = onKeyboardActions,
             interactionSource = interactionSource,
             onTextLayout = { layoutResult = it() },
+            textObfuscationMode = textObfuscationMode,
+            textObfuscationCharacter = textObfuscationCharacter,
             decorator =
                 CupertinoTextFieldDefaults.decorator(
                     modifier = modifier,

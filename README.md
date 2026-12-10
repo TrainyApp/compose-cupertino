@@ -25,7 +25,7 @@ If you don't need these icons for platform other than iOS, you can use ios bundl
 Provides native-feeling or truly native page transitions and swipe gestures.
 
 ## Installation
-
+t
 [![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.alexzhirkevich/cupertino/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.alexzhirkevich/cupertino)
 
 > [!IMPORTANT]  
