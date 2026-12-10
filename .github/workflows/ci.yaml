@@ -16,6 +16,10 @@ jobs:
         with:
           java-version: 27
           distribution: temurin
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'build-tools;36.0.0 platforms;android-37.1 platform-tools'          
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew publish
         env:
